@@ -1,0 +1,49 @@
+{
+  "id": "LendLoopErrorWf1",
+  "name": "LendLoop \u00b7 Error handler",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "On workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Central error handler: every LendLoop workflow points here, so failures are never silent.\n// In production, send this to Slack/email/PagerDuty instead of (or as well as) the log.\nconst e = $input.first().json;\nconst summary = {\n  workflow: e.workflow?.name,\n  failedNode: e.execution?.lastNodeExecuted,\n  message: e.execution?.error?.message,\n  executionUrl: e.execution?.url,\n  at: new Date().toISOString(),\n};\nconsole.error('[lendloop automation failure]', JSON.stringify(summary));\nreturn [{ json: summary }];"
+      },
+      "name": "Log failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "On workflow error": {
+      "main": [
+        [
+          {
+            "node": "Log failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}

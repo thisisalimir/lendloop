@@ -1,0 +1,29 @@
+# Local n8n for LendLoop's automations.
+#   cp .env.n8n.example .env.n8n   # then fill in the two secrets (same values as in Convex)
+#   docker compose up -d
+#   docker compose exec n8n n8n import:workflow --separate --input=/workflows
+#   docker compose exec n8n n8n publish:workflow --id=LendLoopErrorWf1
+#   docker compose exec n8n n8n publish:workflow --id=LendLoopLoanEvnt
+#   docker compose exec n8n n8n publish:workflow --id=LendLoopOverdue1
+#   docker compose restart n8n     # so the published webhooks/schedules are registered
+services:
+  n8n:
+    image: n8nio/n8n:3.4.4
+    ports:
+      - "5678:5678"
+    env_file: .env.n8n # secrets live only here and in Convex env vars, never in workflow JSON
+    environment:
+      - GENERIC_TIMEZONE=UTC
+      - TZ=UTC
+      - N8N_SECURE_COOKIE=false # local http only
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false # lets workflows read the LENDLOOP_* secrets via $env
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto # Code nodes use node:crypto for HMAC
+      - N8N_DIAGNOSTICS_ENABLED=false
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # reach a local Convex backend on the host
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+
+volumes:
+  n8n_data:
