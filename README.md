@@ -46,6 +46,18 @@ n8n editor: http://localhost:5678. To fire the reminder workflow without waiting
 
 > Using Convex cloud instead of the local backend? Set `LENDLOOP_CONVEX_SITE_URL=https://<deployment>.convex.site` in `.env.n8n`, and point `N8N_LOAN_EVENT_WEBHOOK_URL` at an n8n URL that the cloud can reach (n8n Cloud, or a tunnel to your local n8n).
 
+### Troubleshooting
+
+**Signed in, but the app says it can't verify your sign-in.** Convex didn't accept the Clerk token. Check two things:
+- `CLERK_JWT_ISSUER_DOMAIN` on Convex is your Clerk Frontend API URL.
+- Clerk issues a token for Convex. Either activate Clerk's Convex integration, or create a JWT template named **`convex`** with these claims:
+
+```json
+{ "aud": "convex", "name": "{{user.full_name}}", "email": "{{user.primary_email_address}}", "email_verified": "{{user.email_verified}}" }
+```
+
+The `email` claim is needed for the admin role (`ADMIN_EMAILS`).
+
 ### Tests
 
 ```bash

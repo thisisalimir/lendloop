@@ -5,7 +5,7 @@ import type { FunctionReturnType } from "convex/server";
 import { useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { btn, errorMessage, timeAgo } from "@/lib/ui";
+import { alertClass, btn, errorMessage, formatDate, timeAgo } from "@/lib/ui";
 
 type Loan = FunctionReturnType<typeof api.loans.myRequests>[number];
 
@@ -42,22 +42,26 @@ export function LoanList(props: { loans: Loan[] | undefined; mode: "borrower" | 
 
   return (
     <section>
-      {error && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && (
+        <p role="alert" className={`mb-3 ${alertClass}`}>
+          {error}
+        </p>
+      )}
       <ul className="space-y-2">
         {props.loans.map((l) => (
           <li key={l._id} className="rounded-xl border border-stone-200 bg-white p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <p className="font-medium">{l.toolName}</p>
+              <div className="min-w-0">
+                <p className="font-medium break-words">{l.toolName}</p>
                 <p className="text-xs text-stone-500">
-                  {l.startDate} → {l.endDate} ·{" "}
+                  {formatDate(l.startDate)} → {formatDate(l.endDate)} ·{" "}
                   {props.mode === "borrower"
                     ? `from ${l.ownerName}`
                     : props.mode === "owner"
                       ? `requested by ${l.borrowerName}`
                       : `${l.borrowerName} borrows from ${l.ownerName}`}
                 </p>
-                {l.note && <p className="mt-1 text-sm text-stone-700">“{l.note}”</p>}
+                {l.note && <p className="mt-1 text-sm break-words text-stone-700">“{l.note}”</p>}
               </div>
               <div className="flex items-center gap-2">
                 {l.overdue && <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-700">Overdue</span>}
@@ -88,12 +92,12 @@ export function LoanList(props: { loans: Loan[] | undefined; mode: "borrower" | 
               )}
               {props.mode === "borrower" && l.status === "requested" && (
                 <button className={btn.secondary} disabled={busy === l._id} onClick={() => run(l._id, cancel)}>
-                  Cancel request
+                  Cancel Request
                 </button>
               )}
               {(props.mode === "owner" || props.mode === "admin") && l.status === "approved" && (
                 <button className={btn.secondary} disabled={busy === l._id} onClick={() => run(l._id, markReturned)}>
-                  Mark returned
+                  Mark Returned
                 </button>
               )}
             </div>

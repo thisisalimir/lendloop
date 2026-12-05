@@ -1,13 +1,11 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { CATEGORIES, CONDITIONS, LOAN_STATUSES } from "./constants";
 
-export const CATEGORIES = ["power-tools", "hand-tools", "garden", "kitchen", "camping", "cleaning", "other"] as const;
 export const categoryValidator = v.union(...CATEGORIES.map((c) => v.literal(c)));
 
-export const CONDITIONS = ["new", "good", "fair", "worn"] as const;
 export const conditionValidator = v.union(...CONDITIONS.map((c) => v.literal(c)));
 
-export const LOAN_STATUSES = ["requested", "approved", "declined", "cancelled", "returned"] as const;
 export const loanStatusValidator = v.union(...LOAN_STATUSES.map((s) => v.literal(s)));
 
 export default defineSchema({

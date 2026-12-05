@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../../convex/_generated/api";
-import { btn, errorMessage } from "@/lib/ui";
+import { alertClass, btn, errorMessage } from "@/lib/ui";
 import { LoanList } from "./LoanList";
 
 export function AdminPanel() {
@@ -16,14 +16,18 @@ export function AdminPanel() {
     <div className="space-y-8">
       <section>
         <h2 className="mb-3 text-lg font-semibold">Members</h2>
-        {error && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && (
+          <p role="alert" className={`mb-3 ${alertClass}`}>
+            {error}
+          </p>
+        )}
         {users === undefined ? (
           <p className="text-stone-500">Loading…</p>
         ) : (
           <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
             {users.map((u) => (
-              <li key={u._id} className="flex items-center justify-between px-4 py-3 text-sm">
-                <span>
+              <li key={u._id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <span className="min-w-0 truncate">
                   {u.name} <span className="text-stone-500">{u.email}</span>
                   {u.role === "admin" && <span className="ml-2 text-amber-700">Admin</span>}
                 </span>
@@ -49,7 +53,7 @@ export function AdminPanel() {
         <h2 className="mb-3 text-lg font-semibold">All loans</h2>
         <LoanList loans={loans} mode="admin" empty="No loans yet." />
       </section>
-      <p className="text-xs text-stone-500">To remove any listing, use the “Remove (admin)” button in Browse.</p>
+      <p className="text-xs text-stone-500">To remove any listing, use the “Remove (Admin)” button in Browse.</p>
     </div>
   );
 }

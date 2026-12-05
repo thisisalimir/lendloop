@@ -4,8 +4,8 @@ import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Doc } from "../../convex/_generated/dataModel";
-import { CATEGORIES, CONDITIONS } from "../../convex/schema";
-import { CATEGORY_LABELS, CONDITION_LABELS, btn, errorMessage, input } from "@/lib/ui";
+import { CATEGORIES, CONDITIONS } from "../../convex/constants";
+import { CATEGORY_LABELS, CONDITION_LABELS, alertClass, btn, errorMessage, formatDate, input, labelClass } from "@/lib/ui";
 
 type ToolInput = Pick<Doc<"tools">, "name" | "category" | "condition" | "description">;
 const EMPTY: ToolInput = { name: "", category: "power-tools", condition: "good", description: "" };
@@ -24,16 +24,20 @@ export function MyListings() {
         <h2 className="text-lg font-semibold">My listings</h2>
         {editing === null && (
           <button className={btn.primary} onClick={() => setEditing("new")}>
-            List a tool
+            List a Tool
           </button>
         )}
       </div>
-      {error && <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && (
+        <p role="alert" className={`mb-3 ${alertClass}`}>
+          {error}
+        </p>
+      )}
 
       {editing !== null && (
         <ToolForm
           initial={editing === "new" ? EMPTY : editing}
-          submitLabel={editing === "new" ? "Add listing" : "Save changes"}
+          submitLabel={editing === "new" ? "Add Listing" : "Save Changes"}
           onCancel={() => setEditing(null)}
           onSubmit={async (values) => {
             if (editing === "new") await create(values);
@@ -50,15 +54,15 @@ export function MyListings() {
       ) : (
         <ul className="space-y-2">
           {tools.map((t) => (
-            <li key={t._id} className="flex items-center justify-between rounded-xl border border-stone-200 bg-white p-4">
-              <div>
-                <p className="font-medium">{t.name}</p>
+            <li key={t._id} className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-4">
+              <div className="min-w-0">
+                <p className="truncate font-medium">{t.name}</p>
                 <p className="text-xs text-stone-500">
                   {CATEGORY_LABELS[t.category]} · {CONDITION_LABELS[t.condition]} ·{" "}
-                  {t.availability.status === "available" ? "Available" : `On loan until ${t.availability.until}`}
+                  {t.availability.status === "available" ? "Available" : `On loan until ${formatDate(t.availability.until!)}`}
                 </p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex shrink-0 gap-2">
                 <button className={btn.secondary} onClick={() => setEditing(t)}>
                   Edit
                 </button>
@@ -117,32 +121,59 @@ function ToolForm(props: {
         }
       }}
     >
-      <input className={input} placeholder="Tool name" maxLength={80} value={values.name} onChange={(e) => set("name", e.target.value)} required />
+      <label className={labelClass}>
+        Tool name
+        <input
+          name="toolName"
+          autoComplete="off"
+          className={input}
+          placeholder="e.g. Cordless drill…"
+          maxLength={80}
+          value={values.name}
+          onChange={(e) => set("name", e.target.value)}
+          required
+        />
+      </label>
       <div className="grid grid-cols-2 gap-2">
-        <select className={input} value={values.category} onChange={(e) => set("category", e.target.value as ToolInput["category"])}>
+        <label className={labelClass}>
+          Category
+        <select name="category" className={input} value={values.category} onChange={(e) => set("category", e.target.value as ToolInput["category"])}>
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABELS[c]}
             </option>
           ))}
         </select>
-        <select className={input} value={values.condition} onChange={(e) => set("condition", e.target.value as ToolInput["condition"])}>
+        </label>
+        <label className={labelClass}>
+          Condition
+        <select name="condition" className={input} value={values.condition} onChange={(e) => set("condition", e.target.value as ToolInput["condition"])}>
           {CONDITIONS.map((c) => (
             <option key={c} value={c}>
               {CONDITION_LABELS[c]}
             </option>
           ))}
         </select>
+        </label>
       </div>
-      <textarea
-        className={input}
-        rows={3}
-        maxLength={500}
-        placeholder="Short description (optional)"
-        value={values.description}
-        onChange={(e) => set("description", e.target.value)}
-      />
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      <label className={labelClass}>
+        Description (optional)
+        <textarea
+          name="description"
+          autoComplete="off"
+          className={input}
+          rows={3}
+          maxLength={500}
+          placeholder="e.g. 18V, comes with two batteries…"
+          value={values.description}
+          onChange={(e) => set("description", e.target.value)}
+        />
+      </label>
+      {error && (
+        <p role="alert" className="text-sm text-red-700">
+          {error}
+        </p>
+      )}
       <div className="flex gap-2">
         <button className={btn.primary} disabled={busy}>
           {busy ? "Saving…" : props.submitLabel}

@@ -36,12 +36,27 @@ export function todayISO() {
   return new Date().toISOString().slice(0, 10);
 }
 
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
+
+const dateFmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+/** "2026-12-06" -> "6 Dec 2026" in the viewer's locale. Dates are calendar days, so format them in UTC. */
+export function formatDate(iso: string) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : dateFmt.format(d);
+}
+
+export const alertClass = "rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700";
+
 export const btn = {
   primary:
-    "rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-50",
+    `rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 active:bg-emerald-900 disabled:opacity-50 ${focusRing}`,
   secondary:
-    "rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-stone-100 disabled:opacity-50",
-  danger: "rounded-lg border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50",
+    `rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-stone-100 active:bg-stone-200 disabled:opacity-50 ${focusRing}`,
+  danger: `rounded-lg border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 active:bg-red-100 disabled:opacity-50 ${focusRing}`,
 };
 
-export const input = "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none";
+export const input =
+  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus-visible:border-emerald-600 focus-visible:outline-2 focus-visible:outline-emerald-600/40";
+
+export const labelClass = "block text-xs font-medium text-stone-600";

@@ -4,6 +4,11 @@
   --font-sans: var(--font-geist-sans);
 }
 
+html {
+  color-scheme: light;
+}
+
 body {
   font-family: var(--font-sans), system-ui, sans-serif;
+  touch-action: manipulation;
 }
